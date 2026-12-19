@@ -1,4 +1,4 @@
-global.view_target = obj_player;
+global.view_target = obj_player_zero;
 x_to = noone;
 y_to = noone;
 window_set_size(VIEW_WIDTH * VIEW_SCALE,VIEW_HEIGHT * VIEW_SCALE);

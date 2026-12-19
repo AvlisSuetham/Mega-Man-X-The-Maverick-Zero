@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"zero_moveset",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"zero_moveset",
+  "parent":{
+    "name":"player_scripts",
+    "path":"folders/Scripts/player_scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

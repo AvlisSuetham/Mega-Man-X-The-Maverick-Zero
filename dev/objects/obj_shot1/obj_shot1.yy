@@ -3,16 +3,18 @@
   "%Name":"obj_shot1",
   "eventList":[
     {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":0,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
-    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":3,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
   ],
   "managed":true,
   "name":"obj_shot1",
   "overriddenProperties":[],
   "parent":{
-    "name":"entities_objs",
-    "path":"folders/Objects/entities_objs.yy",
+    "name":"shots",
+    "path":"folders/Objects/shots.yy",
   },
-  "parentObjectId":null,
+  "parentObjectId":{
+    "name":"obj_shot",
+    "path":"objects/obj_shot/obj_shot.yy",
+  },
   "persistent":false,
   "physicsAngularDamping":0.1,
   "physicsDensity":0.5,

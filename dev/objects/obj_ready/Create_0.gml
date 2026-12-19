@@ -1,3 +1,4 @@
+char_get();
 alarm[0] = 10;
 sprite_index = spr_ready;
 image_speed = 0.25;          // 4 steps por frame (pisca entre as 3 versões)

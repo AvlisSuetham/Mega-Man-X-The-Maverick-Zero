@@ -8,8 +8,8 @@
   "name":"obj_shot2",
   "overriddenProperties":[],
   "parent":{
-    "name":"entities_objs",
-    "path":"folders/Objects/entities_objs.yy",
+    "name":"shots",
+    "path":"folders/Objects/shots.yy",
   },
   "parentObjectId":{
     "name":"obj_shot1",

@@ -2,14 +2,14 @@
   "$GMObject":"",
   "%Name":"obj_pickup_parent",
   "eventList":[
-    {"$GMEvent":"v1","%Name":"","collisionObjectId":{"name":"obj_player","path":"objects/obj_player/obj_player.yy",},"eventNum":0,"eventType":4,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
+    {"$GMEvent":"v1","%Name":"","collisionObjectId":{"name":"obj_player_zero","path":"objects/obj_player_zero/obj_player_zero.yy",},"eventNum":0,"eventType":4,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
   ],
   "managed":true,
   "name":"obj_pickup_parent",
   "overriddenProperties":[],
   "parent":{
-    "name":"game_objs",
-    "path":"folders/Objects/game_objs.yy",
+    "name":"entities_parent",
+    "path":"folders/Objects/entities_parent.yy",
   },
   "parentObjectId":null,
   "persistent":false,

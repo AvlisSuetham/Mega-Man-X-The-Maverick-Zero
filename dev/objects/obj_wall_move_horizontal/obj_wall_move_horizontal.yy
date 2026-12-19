@@ -9,8 +9,8 @@
   "name":"obj_wall_move_horizontal",
   "overriddenProperties":[],
   "parent":{
-    "name":"map_objs",
-    "path":"folders/Objects/map_objs.yy",
+    "name":"map",
+    "path":"folders/Objects/map.yy",
   },
   "parentObjectId":{
     "name":"obj_wall",

@@ -8,8 +8,8 @@
   "name":"obj_title",
   "overriddenProperties":[],
   "parent":{
-    "name":"Objects",
-    "path":"folders/Objects.yy",
+    "name":"game_objs",
+    "path":"folders/Objects/game_objs.yy",
   },
   "parentObjectId":null,
   "persistent":false,

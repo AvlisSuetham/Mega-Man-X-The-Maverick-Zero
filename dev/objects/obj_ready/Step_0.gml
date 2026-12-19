@@ -13,7 +13,7 @@ switch(ready_state){
 	case "fade_out":
 		image_alpha -= fade_out_spd;
 		if(image_alpha <= 0){
-			instance_create_layer(spawn_x, spawn_y, layer, obj_player_intro);
+			instance_create_layer(spawn_x, spawn_y, layer, global.char_intro);
 			instance_destroy();
 		}
 		break;

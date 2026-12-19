@@ -4,10 +4,10 @@ if(instance_place(x+sign(hspd),y,obj_wall)){
 	move_dir*=-1;	
 }
 
-var c = place_meeting(x+sign(hspd),y,obj_player) or place_meeting(x,y-1,obj_player);
+var c = place_meeting(x+sign(hspd),y,obj_player_zero) or place_meeting(x,y-1,obj_player_zero);
 
 if(c){
-	with(obj_player){
+	with(obj_player_zero){
 		if(!place_meeting(x+other.hspd,y,obj_wall)){
 			x+=other.hspd;	
 		}

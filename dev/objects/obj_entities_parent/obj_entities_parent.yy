@@ -11,8 +11,8 @@
   "name":"obj_entities_parent",
   "overriddenProperties":[],
   "parent":{
-    "name":"entities_objs",
-    "path":"folders/Objects/entities_objs.yy",
+    "name":"entities_parent",
+    "path":"folders/Objects/entities_parent.yy",
   },
   "parentObjectId":null,
   "persistent":false,
