@@ -1,5 +1,7 @@
 # Mega Man X: The Maverick Zero
 
+[![Jogar Agora - Alpha 1.0](https://img.shields.io/badge/%E2%96%B6%20Jogar%20Agora-Alpha%201.0-red?style=for-the-badge)](https://avlissuetham.github.io/Mega-Man-X-The-Maverick-Zero/)
+
 Jogo de plataforma e ação 2D no estilo **Mega Man X** (SNES), em que você joga como **Zero**. Feito em **GameMaker**, com foco em movimentação fluida, combate corpo a corpo com o Z-Saber e o buster com tiros carregados.
 
 > ⚠️ **Projeto de fã, sem fins lucrativos.** *Mega Man X* e seus personagens pertencem à Capcom. Este projeto não é afiliado nem endossado pela Capcom.
