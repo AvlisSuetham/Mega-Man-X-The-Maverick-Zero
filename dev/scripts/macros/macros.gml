@@ -1,0 +1,7 @@
+#macro VIEW 0
+#macro VIEW_WIDTH 384
+#macro VIEW_HEIGHT 216
+#macro VIEW_SCALE 3
+#macro VIEW_SPD 0.2
+#macro GUI_WIDTH VIEW_WIDTH
+#macro GUI_HEIGHT VIEW_HEIGHT

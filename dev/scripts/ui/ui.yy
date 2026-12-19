@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"ui",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"ui",
+  "parent":{
+    "name":"game_scripts",
+    "path":"folders/Scripts/game_scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

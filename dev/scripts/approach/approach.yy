@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"approach",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"approach",
+  "parent":{
+    "name":"game_scripts",
+    "path":"folders/Scripts/game_scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,1 @@
+audio_play_sound(snd_ready,1,false);

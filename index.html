@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta charset="utf-8" />
+    <meta http-equiv="pragma" content="no-cache" />
+
+    <title>Mega Man X: The Maverick Zero</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1b1f2a 0%, #090b10 100%);
+            color: #e2e8f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            overflow-x: hidden;
+        }
+
+        /* Cabeçalho */
+        .game-header {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4px;
+        }
+
+        .game-title {
+            margin: 0;
+            font-size: 1.4rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+        }
+
+        .game-title span {
+            color: #ef4444; /* Vermelho Zero */
+        }
+
+        .btn-fullscreen {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #ef4444;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+        }
+
+        .btn-fullscreen:hover {
+            background: #ef4444;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
+        }
+
+        /* Container do Jogo */
+        div.gm4html5_div_class {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            aspect-ratio: 1366 / 768;
+            background: #000000;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(239, 68, 68, 0.15);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            -webkit-interpolation-mode: nearest-neighbor;
+            -ms-touch-action: none;
+            touch-action: none;
+            display: block;
+        }
+
+        /* Ajustes para Tela Cheia */
+        div.gm4html5_div_class:fullscreen {
+            max-width: none;
+            border: none;
+            border-radius: 0;
+        }
+
+        div.gm4html5_div_class:-webkit-full-screen {
+            max-width: none;
+            border: none;
+            border-radius: 0;
+        }
+
+        /* Painel de Controles */
+        .controls-panel {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 14px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 14px 24px;
+        }
+
+        .control-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        .key-group {
+            display: flex;
+            gap: 4px;
+        }
+
+        kbd {
+            background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+            border: 1px solid #475569;
+            border-bottom: 3px solid #0f172a;
+            border-radius: 5px;
+            color: #ffffff;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 3px 8px;
+            min-width: 28px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        .control-label {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        /* Destaque para teclas de ação */
+        kbd.action-key {
+            border-color: #ef4444;
+            color: #fecaca;
+        }
+
+        /* Dica de rolagem */
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 1.05rem;
+            }
+            .controls-panel {
+                gap: 10px 16px;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Cabeçalho -->
+    <header class="game-header">
+        <h1 class="game-title">Mega Man X: <span>The Maverick Zero</span></h1>
+        <button class="btn-fullscreen" id="fullscreenBtn" onclick="toggleFullscreen()">⛶ Tela Cheia</button>
+    </header>
+
+    <!-- Área do Jogo -->
+    <div class="gm4html5_div_class" id="gm4html5_div_id">
+        <canvas id="canvas" width="1366" height="768">
+            <p>Seu navegador não suporta HTML5 Canvas.</p>
+        </canvas>
+    </div>
+
+    <!-- Painel de Controles -->
+    <section class="controls-panel" aria-label="Controles do Jogo">
+        <div class="control-item">
+            <div class="key-group">
+                <kbd>←</kbd>
+                <kbd>→</kbd>
+            </div>
+            <span class="control-label">Mover</span>
+        </div>
+
+        <div class="control-item">
+            <div class="key-group">
+                <kbd>↑</kbd>
+                <kbd>↓</kbd>
+            </div>
+            <span class="control-label">Cima / Baixo</span>
+        </div>
+
+        <div class="control-item">
+            <kbd class="action-key">A</kbd>
+            <span class="control-label">Dash</span>
+        </div>
+
+        <div class="control-item">
+            <kbd class="action-key">S</kbd>
+            <span class="control-label">Pular (Segurar = +Alto)</span>
+        </div>
+
+        <div class="control-item">
+            <kbd class="action-key">D</kbd>
+            <span class="control-label">Atacar (Saber)</span>
+        </div>
+
+        <div class="control-item">
+            <kbd class="action-key">E</kbd>
+            <span class="control-label">Atirar (Buster)</span>
+        </div>
+    </section>
+
+    <!-- Código do Jogo -->
+    <script type="text/javascript" src="html5game/Mega Man X The Maverick Zero.js?cachebust=1116489746"></script>
+    <script>
+        window.onload = GameMaker_Init;
+
+        // Evita que as setas rolem a página durante o jogo
+        window.addEventListener("keydown", function (e) {
+            if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+                e.preventDefault();
+            }
+        }, false);
+
+        // Função para ativar/desativar Tela Cheia
+        function toggleFullscreen() {
+            const gameContainer = document.getElementById("gm4html5_div_id");
+            if (!document.fullscreenElement) {
+                if (gameContainer.requestFullscreen) {
+                    gameContainer.requestFullscreen();
+                } else if (gameContainer.webkitRequestFullscreen) {
+                    gameContainer.webkitRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

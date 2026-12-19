@@ -1,0 +1,1 @@
+lifebar_draw(lb_x, lb_y);

@@ -1,0 +1,1 @@
+global.black_armor = !global.black_armor;

@@ -1,0 +1,1 @@
+player_damage(1)

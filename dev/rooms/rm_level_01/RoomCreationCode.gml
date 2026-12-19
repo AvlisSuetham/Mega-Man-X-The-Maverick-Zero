@@ -1,0 +1,1 @@
+audio_play_sound(snd_zero_theme,1,true);
