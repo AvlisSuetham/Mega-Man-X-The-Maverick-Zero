@@ -1,9 +1,9 @@
 {
   "$GMScript":"v1",
-  "%Name":"player_status",
+  "%Name":"scr_char",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"player_status",
+  "name":"scr_char",
   "parent":{
     "name":"player_scripts",
     "path":"folders/Scripts/player_scripts.yy",

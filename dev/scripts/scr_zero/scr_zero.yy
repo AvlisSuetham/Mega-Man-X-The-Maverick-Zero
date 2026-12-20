@@ -1,9 +1,9 @@
 {
   "$GMScript":"v1",
-  "%Name":"zero_moveset",
+  "%Name":"scr_zero",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"zero_moveset",
+  "name":"scr_zero",
   "parent":{
     "name":"player_scripts",
     "path":"folders/Scripts/player_scripts.yy",

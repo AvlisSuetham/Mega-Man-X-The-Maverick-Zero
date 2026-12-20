@@ -151,8 +151,15 @@ if(global.player_on = true)
 	draw_sprite_ext(sprite_index, image_index, x, y, x_scale, 1, 0, c_white, 1);
 
 	if (global.zero_armor != 0) shader_reset();
+	
+	// 5) sombra branca piscando durante a invencibilidade
+	if(invincible_timer > 0 and state != state_damage and ((invincible_timer div 3) mod 2 == 0)){
+		gpu_set_fog(true,c_white,0,1);   // pinta todos os pixels do sprite de branco
+		draw_sprite_ext(sprite_index,image_index,x,y,x_scale,1,0,c_white,1);
+		gpu_set_fog(false,c_white,0,0);
+	}
 
-	// 5) efeito spr_charge (alpha pulsando, na cor do nível)
+	// 6) efeito spr_charge (alpha pulsando, na cor do nível)
 	if(charging){
 		// alpha pulsando, mais forte nos níveis maiores
 		var ca = 0.35 + 0.35 * (0.5 + 0.5 * sin(charge * 0.35)) + lv * 0.1;

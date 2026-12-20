@@ -1,5 +1,6 @@
 // ============================================================
-//  INICIALIZAÇÃO DAS VARIÁVEIS NOVAS
+//  SCR_ZERO: tudo que é MOVESET do Zero (estados, espada, buster, tiro duplo...)
+//  O que vale para todos os personagens (vida, lifebar, dano, char_init) está no scr_char.
 //  Chamar no FINAL do Create do obj_player: zero_init();
 // ============================================================
 function zero_init(){
@@ -39,6 +40,7 @@ function zero_init(){
 	jump_rise_spd = 0.5;     // velocidade da subida (quadros por frame)
 	jump_fall_spd = 0.4;     // velocidade da queda
 	jump_last = sprite_get_number(spr_zero_jump) - 1; // quadro final, onde a animação fica presa
+	jump_idx = 0;            // quadro atual da animação de ar (guardado à parte, não depende do image_index)  // <-- NOVO
 
 	// ============================================================
 	//  PAREDE
@@ -46,7 +48,7 @@ function zero_init(){
 	wall_phase      = 0;     // 0 = fora da parede, 1 = cling (anim), 2 = slide (loop)
 	wall_anim       = 0;
 	wall_cling_spd  = 0.4;   // velocidade da animação de cling
-	wall_kick_spd   = 4;     // impulso horizontal do wall kick
+	wall_kick_spd   = 2;     // impulso horizontal do wall kick
 	wall_kick_time  = 12;    // duração (frames) da animação de wall kick
 	wall_kick_timer = 0;
 
@@ -104,6 +106,7 @@ function zero_init(){
 	damage_recoil = 4;
 	damage_time = 0;
 	damage_distance = 18;
+	state_damage = zero_state_damage;   // usado pelo char_invincible_update (scr_char)
 
 	// ============================================================
 	//  ESPADA
@@ -111,6 +114,10 @@ function zero_init(){
 	slash_type   = "";      // "a","a_end","b","c","air","land","crouch","wall"
 	slash_buffer = false;   // D apertado durante o combo
 	slash_speed  = 1;       // velocidade da animação (ajuste se ficar rápido)
+
+	// inimigos já acertados pelo golpe atual (evita tirar vida a cada frame ativo)
+	// (se o obj_player puder ser destruído, faça ds_list_destroy(slash_hit_list) no Clean Up)
+	slash_hit_list = ds_list_create();
 
 	// ---- sword cancel ----
 	// segurando o dash (A) e apertando a espada (D): spam de slash_a acelerado
@@ -129,7 +136,7 @@ function zero_init(){
 	shot_x = 28;            // posição do cano em relação ao player (ajuste olhando o jogo)
 	shot_y = -24;
 	shot_y_crouch = shot_y + 14;   // altura do tiro agachado (precisa vir depois do shot_y)
-	shot_y_dash = shot_y + 6;      // altura do tiro durante o dash (ajuste olhando o jogo)  // <-- NOVO
+	shot_y_dash = shot_y + 6;      // altura do tiro durante o dash (ajuste olhando o jogo)
 
 	// ---- carga ----
 	charge = 0;
@@ -137,9 +144,9 @@ function zero_init(){
 	charge_delay = 20;      // frames até a carga aparecer
 	charge_mid = 50;        // carga média (nível 2)
 	charge_full = 150;      // carga total (nível 3)
-	charge_double = 300;    // carga dupla (nível 4): tiro duplo + slash_c  // <-- NOVO
+	charge_double = 300;    // carga dupla (nível 4): tiro duplo + slash_c
 
-	// ---- tiro duplo (nível 4, estilo MMX3) ---- // <-- NOVO
+	// ---- tiro duplo (nível 4, estilo MMX3) ----
 	// spr_zero_tiro_duplo (22 frames): 0-3 preparo, 4-9 tiro 1, 10-12 pausa, 13-14 preparo 2, 15-21 tiro 2
 	double_phase        = 0;      // 0 = tiro 1, 1 = pausado esperando E, 2 = tiro 2, 3 = janela do slash_c
 	double_idx          = 0;
@@ -158,7 +165,7 @@ function zero_init(){
 	double_shot_x       = 40;     // posição do cano em relação ao player (ajuste olhando o jogo)
 	double_shot_y       = -28;
 
-	// ---- slash_c do nível 4 ---- // <-- NOVO
+	// ---- slash_c do nível 4 ----
 	lv4_slash_shot_frame = 3;     // frame do slash_c em que o obj_shot4 sai (primeiro frame ativo)
 	lv4_shot_x           = 48;    // posição do obj_shot4 em relação ao player (ajuste olhando o jogo)
 	lv4_shot_y           = -30;
@@ -179,20 +186,9 @@ function zero_init(){
 	buster_reshoot = false;               // true se atirou de novo durante a animação
 
 	// ============================================================
-	//  VIDA / LIFEBAR
+	//  VIDA / LIFEBAR / INVULNERABILIDADE (compartilhado: ver scr_char)
 	// ============================================================
-	life = global.zero_life_max;
-
-	lb_px_hp = 2;             // pixels de barra por 1 HP
-	lb_low = 0.25;            // até 25% da vida a barra fica amarela
-	lb_lag = life;            // vida "antiga": a parte vermelha do dano
-	lb_lag_wait = 0;
-	lb_lag_wait_max = 20;     // frames parado em vermelho antes de drenar
-	lb_lag_spd = 0.25;        // HP por frame que o vermelho drena
-
-	lb_x = 8;                 // posição do canto superior esquerdo do emblema
-	lb_y = 80;                // a barra cresce PARA CIMA a partir daqui
-	low_life_played = false;  // sinaliza vida baixa
+	char_life_init();
 
 	// ============================================================
 	//  ESTADO INICIAL
@@ -298,19 +294,23 @@ function zero_state_free() {
 			land_timer = 0;
 			crouch_idx = 0;
 
-			sprite_index = spr_zero_jump;
-
+			// ---- ANIMAÇÃO DE AR ---- // <-- NOVO
+			// O quadro fica guardado em jump_idx (e não no image_index), então nada que mexa no
+			// sprite (tiro no ar, parede, dano, espada...) consegue bagunçar a subida/queda.
 			if(!air_anim){
 				air_anim = true;
-				image_index = (vspd < 0) ? 0 : jump_fall_start;
+				jump_idx = (vspd < 0) ? 0 : jump_fall_start;
 			}
 
 			if(vspd < 0){
-				image_index = min(image_index + jump_rise_spd, jump_rise_end);
+				jump_idx = min(jump_idx + jump_rise_spd, jump_rise_end);
 			}else{
-				image_index = max(image_index, jump_fall_start);
-				image_index = min(image_index + jump_fall_spd, jump_last);
+				jump_idx = max(jump_idx, jump_fall_start);
+				jump_idx = min(jump_idx + jump_fall_spd, jump_last);
 			}
+
+			sprite_index = spr_zero_jump;
+			image_index = floor(jump_idx);
 		}
 
 		// ---- ESCADA: agarrar ----
@@ -360,6 +360,12 @@ function zero_state_free() {
 					air_anim = false;
 					land_timer = 0;
 					crouch_idx = 0;
+
+					// já mostra o 1º quadro da subida neste mesmo frame (antes aparecia 1 frame do sprite antigo)  // <-- NOVO
+					jump_idx = 0;
+					sprite_index = spr_zero_jump;
+					image_index = 0;
+
 					audio_play_sound(snd_jump_voice,1,false);
 					if (_first_jump)
 					{
@@ -368,11 +374,17 @@ function zero_state_free() {
 		}
 
 		// animação do wall kick (sobrescreve a de pulo)
-		if(wall_kick_timer > 0 and !ground){
-			var kn = sprite_get_number(spr_zero_wall_kick);
-			sprite_index = spr_zero_wall_kick;
-			image_index = min(floor((wall_kick_time - wall_kick_timer) * kn / wall_kick_time), kn - 1);
-			wall_kick_timer--;
+		if (wall_kick_timer > 0 and !ground) {
+		    // Toca os sons apenas no primeiro frame do wall kick
+		    if (wall_kick_timer == wall_kick_time) {
+		        audio_play_sound(snd_wall_voice, 0, false);
+		        audio_play_sound(snd_wall_jump_sfx, 0, false);
+		    }
+
+		    var kn = sprite_get_number(spr_zero_wall_kick);
+		    sprite_index = spr_zero_wall_kick;
+		    image_index = min(floor((wall_kick_time - wall_kick_timer) * kn / wall_kick_time), kn - 1);
+		    wall_kick_timer--;
 		}
 
 		// ---- WALL CLING -> WALL SLIDE ----
@@ -412,7 +424,7 @@ function zero_state_free() {
 		// no chão: sempre pode; no ar: só se ainda tiver dash aéreo sobrando
 		if(key_dash and dash and (ground or air_dash_count > 0)){
 			buster_active = false;
-			// (o shoot_timer NÃO é zerado: se estava atirando, continua atirando no dash)  // <-- NOVO
+			// (o shoot_timer NÃO é zerado: se estava atirando, continua atirando no dash)
 			var dir_key = key_right - key_left;
 			if(dir_key != 0) x_scale = dir_key;
 			dash_dir = (x_scale > 0) ? 0 : 180;
@@ -436,34 +448,8 @@ function zero_state_free() {
 			state = zero_state_dash;
 		}
 
-		//Colidindo com o inimigo
-		if(!ground and vspd > 0){
-			var collision_e = instance_place(x,y+1,obj_enemy_parent);
-			if(collision_e){
-				vspd = 0;
-				vspd-=jump_height;
-				jump = false;
-				air_anim = false;
-				instance_destroy(collision_e.id);
-			}
-		}
-
 		//Tomando dano do inimigo
-		var enemy = instance_place(x+hspd,y,obj_enemy_01);
-
-		if(enemy){
-			hspd = 0;
-			vspd-=5;
-			damage_dir = point_direction(enemy.x,enemy.y,x,y);
-			life-=1;
-			prewalk = false;
-			air_anim = false;
-			dash_jump = false;
-			crouch_idx = 0;
-			wall_phase = 0;
-			wall_kick_timer = 0;
-			state = zero_state_damage;
-		}
+		if(zero_take_damage()) exit;
 
 		// ---- TIRO (busters) ----
 		// aperta E: tiro normal (nível 1) na hora
@@ -486,9 +472,10 @@ function zero_state_free() {
 			else if(ground and (crouching or crouch_idx > 0) and sprite_index == spr_zero_crouch){
 				sprite_index = spr_zero_crouch_shoot;
 			}
-			// no ar: troca pro jump_shoot mantendo o image_index da subida/queda
+			// no ar: troca pro jump_shoot mantendo o quadro da subida/queda (guardado em jump_idx)  // <-- NOVO
 			else if(!ground and sprite_index == spr_zero_jump){
 				sprite_index = spr_zero_jump_shoot;
+				image_index = min(floor(jump_idx), sprite_get_number(spr_zero_jump_shoot) - 1);
 			}
 		}
 
@@ -505,13 +492,15 @@ function zero_state_free() {
 			}
 		}
 
-		// jump, land, buster, crouch, wall_cling e wall_kick são controlados por código; os outros usam a animação normal
+		// jump, jump_shoot, land, buster, crouch, wall_cling e wall_kick são controlados por código; os outros usam a animação normal
+		// (o spr_zero_jump_shoot antes ficava de fora e animava sozinho, pulando a queda)  // <-- NOVO
 		image_speed = (sprite_index == spr_zero_jump
+					or sprite_index == spr_zero_jump_shoot
 					or sprite_index == spr_zero_land
 					or sprite_index == spr_zero_buster
 					or sprite_index == spr_zero_crouch
 					or sprite_index == spr_zero_wall_cling
-					or sprite_index = spr_zero_crouch_shoot
+					or sprite_index == spr_zero_crouch_shoot
 					or sprite_index == spr_zero_wall_kick) ? 0 : 1;
 	
 		//Ataque
@@ -539,7 +528,7 @@ function zero_state_dash(){
 		exit;
 	}
 
-	// ---- DASH SHOOT: apertar E durante o dash atira sem parar de correr ---- // <-- NOVO
+	// ---- DASH SHOOT: apertar E durante o dash atira sem parar de correr ----
 	if(keyboard_check_pressed(ord("E")) and !keyboard_check_pressed(ord("D"))){
 		buster_shoot(false);
 	}
@@ -560,7 +549,7 @@ function zero_state_dash(){
 		image_index = 0;
 	}
 
-	// escolhe o sprite da fase (arranque ou loop), com ou sem tiro, mantendo o image_index  // <-- NOVO
+	// escolhe o sprite da fase (arranque ou loop), com ou sem tiro, mantendo o image_index
 	if(dash_time < dash_start_time){
 		sprite_index = dash_shooting ? spr_zero_dash_start_shoot : spr_zero_dash_start;
 	}else{
@@ -580,6 +569,7 @@ function zero_state_dash(){
 		dash_jump = true;
 		air_dash_count = 0;   // pulo com dash bloqueia o dash aéreo (recarrega ao tocar o chão)
 		air_anim = false;
+		jump_idx = 0;         // <-- NOVO
 		land_timer = 0;
 		sprite_index = spr_zero_jump;
 		image_index = 0;
@@ -596,7 +586,7 @@ function zero_state_dash(){
 	if(timeout or released or blocked){
 		if(ground){
 			dash_end_timer = 0;
-			sprite_index = dash_shooting ? spr_zero_dash_end_shoot : spr_zero_dash_end;   // <-- NOVO
+			sprite_index = dash_shooting ? spr_zero_dash_end_shoot : spr_zero_dash_end;
 			image_index = 0;
 			image_speed = 1;
 			audio_play_sound(snd_dash_end, 0, false);
@@ -621,14 +611,14 @@ function zero_state_dash_end(){
 		exit;
 	}
 
-	// ---- DASH SHOOT na freada: também pode atirar ---- // <-- NOVO
+	// ---- DASH SHOOT na freada: também pode atirar ----
 	if(keyboard_check_pressed(ord("E")) and !keyboard_check_pressed(ord("D"))){
 		buster_shoot(false);
 	}
 	var dash_shooting = (shoot_timer > 0);
 	if(shoot_timer > 0) shoot_timer--;
 
-	// troca entre freada normal e freada atirando, mantendo o image_index  // <-- NOVO
+	// troca entre freada normal e freada atirando, mantendo o image_index
 	sprite_index = dash_shooting ? spr_zero_dash_end_shoot : spr_zero_dash_end;
 
 	dash_end_timer++;
@@ -645,6 +635,12 @@ function zero_state_damage(){
 	hspd = lengthdir_x(damage_recoil,damage_dir);
 
 	damage_time = approach(damage_time,damage_distance,1);
+
+	// distribui os quadros do dano ao longo da duração do recuo
+	var n = sprite_get_number(spr_zero_damage);
+	sprite_index = spr_zero_damage;
+	image_speed = 0;
+	image_index = min(floor(damage_time / damage_distance * n), n - 1);
 
 	if(damage_time >= damage_distance){
 		damage_time = 0;
@@ -820,6 +816,7 @@ function zero_state_ladder(){
 
 function slash_start(_type){
 	slash_type   = _type;
+	ds_list_clear(slash_hit_list);   // golpe novo: pode acertar os inimigos de novo
 	slash_buffer = false;
 	slash_c_pending = false;   // só o slash_c do tiro duplo liga isso (depois de chamar o slash_start)
 	sword_buffer = false;
@@ -906,6 +903,21 @@ function slash_hitbox(){
 	return undefined;
 }
 
+// Dano de cada golpe de espada. AJUSTE olhando o jogo.
+// (com os inimigos em hp = 3: slash_a/b matam em 3 golpes, o slash_c em 1)
+function slash_damage(){
+	switch(sprite_index){
+		case spr_zero_slash_a:      return 1;
+		case spr_zero_slash_b:      return 1;
+		case spr_zero_slash_c:      return 3;
+		case spr_zero_air_slash:    return 1;
+		case spr_zero_land_slash:   return 1;
+		case spr_zero_crouch_slash: return 2;
+		case spr_zero_wall_slash:   return 1;
+	}
+	return 1;
+}
+
 // Primeiro frame em que o sword cancel pode recomeçar o slash_a: o último frame ativo do golpe
 // (o golpe ainda acerta nesse frame, mas o resto da animação é cortado).
 // AJUSTE olhando o jogo: número menor = spam mais rápido.
@@ -924,12 +936,21 @@ function slash_cancel_frame(){
 }
 
 function zero_take_damage(){
+	if(invincible_timer > 0) return false;   // invulnerável: ignora o dano
+
 	var enemy = instance_place(x+hspd,y,obj_enemy_01);
 	if(enemy){
 		hspd = 0;
-		vspd-=5;
+		vspd -= 5;
 		damage_dir = point_direction(enemy.x,enemy.y,x,y);
-		life-=1;
+		char_damage(enemy.contact_damage);   // cada inimigo define quanto tira
+		invincible_timer = invincible_time;
+
+		// vira de frente para o inimigo
+		var _kx = sign(lengthdir_x(1, damage_dir));
+		if(_kx != 0) x_scale = -_kx;
+
+		// cancela o que estava fazendo
 		prewalk = false;
 		air_anim = false;
 		dash_jump = false;
@@ -938,6 +959,15 @@ function zero_take_damage(){
 		wall_kick_timer = 0;
 		ladder_phase = 0;
 		ladder_cooldown = 15;
+		buster_active = false;
+		shoot_timer = 0;
+
+		// sprite de dano
+		sprite_index = spr_zero_damage;
+		audio_play_sound(snd_hurt,0,false);
+		image_index = 0;
+		image_speed = 0;
+
 		state = zero_state_damage;
 		return true;
 	}
@@ -953,13 +983,21 @@ function zero_state_slash(){
 	// direção do golpe (na parede o golpe vai para longe dela)
 	var dir = (slash_type == "wall") ? -x_scale : x_scale;
 
-	// ---- HITBOX ----
+	// ---- HITBOX ---- dano por golpe, uma vez por inimigo
 	var hb = slash_hitbox();
 	if(!is_undefined(hb)){
 		var xa = x + hb[0] * dir;
 		var xb = x + hb[2] * dir;
-		var target = collision_rectangle(min(xa,xb), y + hb[1], max(xa,xb), y + hb[3], obj_enemy_parent, false, true);
-		if(target) instance_destroy(target);
+		var hits = ds_list_create();
+		collision_rectangle_list(min(xa,xb), y + hb[1], max(xa,xb), y + hb[3], obj_enemy_parent, false, true, hits, false);
+		for(var i = 0; i < ds_list_size(hits); i++){
+			var target = hits[| i];
+			if(ds_list_find_index(slash_hit_list, target) == -1){
+				ds_list_add(slash_hit_list, target);
+				enemy_take_damage(target, slash_damage());
+			}
+		}
+		ds_list_destroy(hits);
 	}
 
 	// ---- obj_shot4 do slash_c do nível 4 ----
@@ -1076,7 +1114,7 @@ function zero_state_slash(){
 function buster_shoot(_standing, _lv = 1){
 	var obj = (_lv >= 3) ? obj_shot3 : ((_lv == 2) ? obj_shot2 : obj_shot1);
 
-	// altura do tiro: agachado atira mais baixo, no dash tem altura própria  // <-- NOVO
+	// altura do tiro: agachado atira mais baixo, no dash tem altura própria
 	var sy = shot_y;
 	if(sprite_index == spr_zero_crouch) sy = shot_y_crouch;
 	else if(state == zero_state_dash or state == zero_state_dash_end) sy = shot_y_dash;
@@ -1323,110 +1361,8 @@ function buster_update(){
 	}
 }
 	
-function zero_damage(_amount){
-	life = max(life - _amount, 0);
-	lb_lag_wait = lb_lag_wait_max;   // o pedaço perdido fica vermelho um instante
-	if(life <= 0){
-		// TODO: morte (animação, game over, etc.)
-	}
-}
-
-function zero_heal(_amount){
-	life = min(life + _amount, global.zero_life_max);
-}
-
-// Aumenta a vida máxima (heart tank): a barra ganha tubo para cima
-function zero_life_max_add(_amount){
-	global.zero_life_max += _amount;
-	life += _amount;
-	lb_lag = life;
-}
-
-
-// ---- LIFEBAR ----
-
-function lifebar_update(){
-	var is_low = (life > 0 and life <= global.zero_life_max * lb_low);
-
-	if(is_low and !low_life_played){
-		low_life_played = true;
-		audio_play_sound(snd_low_life, 0, false);
-	}else if(!is_low and life > global.zero_life_max * lb_low){
-		// se ele se curar acima do limite e voltar pro amarelo depois, pode tocar de novo
-		low_life_played = false;
-	}
-
-	if(lb_lag < life) lb_lag = life;          // curou: o vermelho acompanha
-	if(lb_lag > life){
-		if(lb_lag_wait > 0){
-			lb_lag_wait--;
-		}else{
-			lb_lag = max(lb_lag - lb_lag_spd, life);   // o vermelho drena
-		}
-	}
-}
-
-// _x, _y = canto superior esquerdo do emblema (spr_lifebar_start)
-function lifebar_draw(_x, _y){
-	var H = max(global.zero_life_max * lb_px_hp, 14);   // altura do miolo em pixels
-	var M = H - 14;                          // parte do meio (7 do começo + 7 do fim já contam)
-	var n = M div 16;                        // segmentos inteiros
-	var r = M mod 16;                        // sobra
-	var mx = _x + 6;                         // o tubo do meio fica 6px à direita do começo
-
-	// meio: empilha de baixo para cima
-	for(var k = 0; k < n; k++){
-		draw_sprite(spr_lifebar_mid, 0, mx, _y - 16 * (k + 1));
-	}
-	// sobra: pedaço cortado do meio, logo abaixo da tampa
-	if(r > 0){
-		draw_sprite_part(spr_lifebar_mid, 0, 0, 1, 14, r, mx, _y + 1 - M);
-	}
-	// fim (tampa) e começo (emblema)
-	draw_sprite(spr_lifebar_end, 0, mx, _y + 4 - H);
-	draw_sprite(spr_lifebar_start, 0, _x, _y);
-
-	// quantidade de vidas dentro do círculo à direita do emblema
-	var _prev_halign = draw_get_halign();
-	var _prev_valign = draw_get_valign();
-	var _prev_col    = draw_get_colour();
-
-	draw_set_halign(fa_center);
-	draw_set_valign(fa_middle);
-	draw_set_colour(c_white);
-
-	draw_set_font(fnt_gui);
-	draw_set_colour(c_aqua);
-	draw_text(_x + 26, _y + 18.5, string(ceil(global.continues)));
-
-	draw_set_halign(_prev_halign);
-	draw_set_valign(_prev_valign);
-	draw_set_colour(_prev_col);
-
-	// preenchimento: verde (ou amarelo se estiver baixa) e o vermelho do dano
-	var col_green  = make_colour_rgb(8, 211, 66);
-	var col_yellow = make_colour_rgb(255, 235, 99);
-	var col_red    = make_colour_rgb(198, 32, 16);
-
-	var col = (life <= global.zero_life_max * lb_low) ? col_yellow : col_green;
-	var p_life = life * lb_px_hp;
-	var p_lag  = round(lb_lag * lb_px_hp);
-
-	lifebar_fill(_x, _y, 0, p_life, col);
-	lifebar_fill(_x, _y, p_life, p_lag, col_red);
-}
-
-// Pinta os pixels [_lo, _hi) do miolo, contando de baixo para cima
-function lifebar_fill(_x, _y, _lo, _hi, _col){
-	if(_hi <= _lo) return;
-	draw_set_colour(_col);
-	// pixel p fica na linha y = _y + 7 - p ; miolo em x = _x+10 .. _x+14
-	draw_rectangle(_x + 10, _y + 8 - _hi, _x + 14, _y + 7 - _lo, false);
-	draw_set_colour(c_white);
-}
-
 function zero_get_idle_sprite(){
-	if(life > 0 and life <= global.zero_life_max * lb_low){
+	if(char_is_low_life()){
 		return spr_zero_idle_lowhp;
 	}
 	return spr_zero_idle;

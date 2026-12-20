@@ -1,1 +1,1 @@
-zero_damage(1)
+char_damage(1);

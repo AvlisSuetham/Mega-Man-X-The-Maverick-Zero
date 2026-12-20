@@ -1,3 +1,4 @@
+event_inherited();
 hspd = 0;
 spd = 8;
 damage = 1;
